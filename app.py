@@ -38,9 +38,9 @@ stats_produits = pd.DataFrame({
 })
 
 print(stats_produits)
-nb_ventes_by_product_indexed = grouped.size().reset_index(name="nb_ventes")
 
 # Si ventes par produit = nombre de ventes
+nb_ventes_by_product_indexed = grouped.size().reset_index(name="nb_ventes")
 nbVentesBar = px.bar(nb_ventes_by_product_indexed, x='produit', y="nb_ventes", title='Nombre de ventes par produit')
 nbVentesBar.update_traces(textposition='outside')
 nbVentesBar.write_html('ventes-par-produit_bar.html')
@@ -50,7 +50,7 @@ nbVentesBar.update_traces(textposition='outside')
 nbVentesBar.write_html('ventes-par-produit_pie.html')
 
 # Si ventes par produit = volume de ventes
-volume_ventes = grouped['ca_qte'].sum().reset_index(name="vol_ventes")
+volume_ventes = grouped['qte'].sum().reset_index(name="vol_ventes")
 
 volVentesBar = px.bar(volume_ventes, x='produit', y="vol_ventes", title='Volume des ventes par produit')
 volVentesBar.update_traces(textposition='outside')
