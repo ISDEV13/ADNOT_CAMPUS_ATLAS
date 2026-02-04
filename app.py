@@ -1,41 +1,52 @@
 import plotly.express as px
+import plotly.graph_objects as go
 import pandas as pd
 
 données = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vSC4KusfFzvOsr8WJRgozzsCxrELW4G4PopUkiDbvrrV2lg0S19-zeryp02MC9WYSVBuzGCUtn8ucZW/pub?output=csv')
 
-# si prix  = prix du produit 
-données['ca_qte'] = données['prix'] * données['qte']
-
-
+données['ca'] = données['prix'] * données['qte']
 
 grouped = données.groupby('produit')
 
-# si prix  = prix du produit 
-ca_moyenne_by_product_qte = grouped['ca_qte'].mean()
-ca_medianne_by_product_qte = grouped['ca_qte'].median()
-
-# si prix  = prix de la vente 
-ca_moyenne_by_product = grouped['prix'].mean()
-ca_medianne_by_product = grouped['prix'].median()
+ca_moyenne_by_product = grouped['ca'].mean()
+ca_medianne_by_product = grouped['ca'].median()
 
 
 volume_vente_moyenne_by_product = grouped['qte'].mean()
 volume_vente_mediane_by_product = grouped['qte'].median()
-volume_vente_variance_by_product = grouped['qte'].std()
-volume_vente_ecart_type_by_product = grouped['qte'].var()
+volume_vente_variance_by_product = grouped['qte'].var()
+volume_vente_ecart_type_by_product = grouped['qte'].std()
 
 
 stats_produits = pd.DataFrame({
-    'Moyenne_CA_prix_x_qte': ca_moyenne_by_product_qte,
-    'Medianne_CA_prix_x_qte': ca_medianne_by_product_qte,
-    'Prix_moyen': ca_moyenne_by_product,
-    'Prix_mediane': ca_medianne_by_product,
+    'Moyenne_CA': ca_moyenne_by_product,
+    'Medianne_CA': ca_medianne_by_product,
     'Volume_moyen': volume_vente_moyenne_by_product,
     'Volume_mediane': volume_vente_mediane_by_product,
     'Volume_variance': volume_vente_variance_by_product,
     'Volume_ecart_type': volume_vente_ecart_type_by_product,
     'Nb_ventes': grouped.size()
 })
+
+stats_produits_reset = stats_produits.reset_index()
+
+table = go.Figure(data=[go.Table(
+    header=dict(
+        values=list(stats_produits_reset.columns),
+        fill_color='lightblue',
+        align='center'
+    ),
+    cells=dict(
+        values=[stats_produits_reset[col] for col in stats_produits_reset.columns],
+        fill_color='white',
+        align='center'
+    )
+)])
+
+table.update_layout(title="Statistiques par produit")
+
+table.write_html("stats_produits.html")
+
 
 print(stats_produits)
 
@@ -45,9 +56,9 @@ nbVentesBar = px.bar(nb_ventes_by_product_indexed, x='produit', y="nb_ventes", t
 nbVentesBar.update_traces(textposition='outside')
 nbVentesBar.write_html('ventes-par-produit_bar.html')
 
-nbVentesBar = px.pie(nb_ventes_by_product_indexed, values='nb_ventes', names="produit", title='Nombre de ventes par produit')
-nbVentesBar.update_traces(textposition='outside')
-nbVentesBar.write_html('ventes-par-produit_pie.html')
+nbVentesPie = px.pie(nb_ventes_by_product_indexed, values='nb_ventes', names="produit", title='Nombre de ventes par produit')
+nbVentesPie.update_traces(textposition='outside')
+nbVentesPie.write_html('ventes-par-produit_pie.html')
 
 # Si ventes par produit = volume de ventes
 volume_ventes = grouped['qte'].sum().reset_index(name="vol_ventes")
@@ -56,30 +67,21 @@ volVentesBar = px.bar(volume_ventes, x='produit', y="vol_ventes", title='Volume 
 volVentesBar.update_traces(textposition='outside')
 volVentesBar.write_html('vol_ventes-par-produit_bar.html')
 
-volVentesBar = px.pie(volume_ventes, values='vol_ventes', names="produit", title='Volume des ventes par produit')
-volVentesBar.update_traces(textposition='outside')
-volVentesBar.write_html('vol_ventes-par-produit_pie.html')
+volVentesPie = px.pie(volume_ventes, values='vol_ventes', names="produit", title='Volume des ventes par produit')
+volVentesPie.update_traces(textposition='outside')
+volVentesPie.write_html('vol_ventes-par-produit_pie.html')
 
 # si prix  = prix du produit 
 
-ca_qte = grouped['ca_qte'].sum().reset_index(name="chiffre_affaire")
-ca_qte_pie= px.pie(ca_qte, values='chiffre_affaire', names="produit", title="Chiffre d'affaire par produit (quantité x prix)")
-ca_qte_pie.write_html('ca_qte-par-produit_pie.html')
+ca = grouped['ca'].sum().reset_index(name="chiffre_affaire")
+ca_pie= px.pie(ca, values='chiffre_affaire', names="produit", title="Chiffre d'affaire par produit (quantité x prix)")
+ca_pie.write_html('ca-par-produit_pie.html')
 
-ca_qte_bar = px.bar(ca_qte, x='produit', y="chiffre_affaire", title="Chiffre d'affaire par produit (quantité x prix)")
-ca_qte_bar.update_traces(textposition='outside')
-ca_qte_bar.write_html('ca_qte-par-produit_bar.html')
+ca_bar = px.bar(ca, x='produit', y="chiffre_affaire", title="Chiffre d'affaire par produit (quantité x prix)")
+ca_bar.update_traces(textposition='outside')
+ca_bar.write_html('ca-par-produit_bar.html')
 
-# si prix  = prix de la vente 
 
-ca_vente = grouped['prix'].sum().reset_index(name="chiffre_affaire")
-ca_vente_pie = px.pie(ca_vente, values='chiffre_affaire', names="produit", title="Chiffre d'affaire par produit (prix)")
-ca_vente_pie.write_html('ca_vente-par-produit_pie.html')
-
-print()
-ca_vente_bar = px.bar(ca_vente, x='produit', y="chiffre_affaire", title="Chiffre d'affaire par produit (prix)")
-ca_vente_bar.update_traces(textposition='outside')
-ca_vente_bar.write_html('ca_vente-par-produit_bar.html')
 
 
 
